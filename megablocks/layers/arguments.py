@@ -38,6 +38,10 @@ class Arguments:
     moe_jitter_eps: Optional[float] = None
     moe_lbl_in_fp32: bool = False
 
+    # z-loss arguments.
+    moe_zloss_weight: float = 0  # 1e-3 is a reasonable value
+    moe_zloss_in_fp32: bool = False
+
     # Parallelism arguments.
     moe_expert_model_parallelism: bool = False
     expert_parallel_group: Optional[dist.ProcessGroup] = None

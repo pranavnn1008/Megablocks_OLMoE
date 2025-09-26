@@ -12,6 +12,7 @@ from megablocks.layers.all_to_all import all_to_all
 from megablocks.layers.arguments import Arguments
 
 _LOAD_BALANCING_LOSS = []
+_TOKENS_PER_TOPK_EXPERT = []
 
 
 def save_load_balancing_loss(loss):
@@ -27,6 +28,21 @@ def get_load_balancing_loss():
 def clear_load_balancing_loss():
     global _LOAD_BALANCING_LOSS
     _LOAD_BALANCING_LOSS.clear()
+
+
+def clear_tokens_per_topk_expert():
+    global _TOKENS_PER_TOPK_EXPERT
+    _TOKENS_PER_TOPK_EXPERT.clear()
+
+
+def get_tokens_per_topk_expert():
+    global _TOKENS_PER_TOPK_EXPERT
+    return _TOKENS_PER_TOPK_EXPERT
+
+
+def save_tokens_per_topk_expert(tokens):
+    global _TOKENS_PER_TOPK_EXPERT
+    _TOKENS_PER_TOPK_EXPERT.append(tokens)
 
 
 def batched_load_balancing_loss(args: Arguments):
@@ -429,6 +445,8 @@ class ParallelMLP(torch.nn.Module):
         x, tokens_per_expert = self.forward_fn(x, expert_weights, top_experts)
         if self.training and self.args.moe_loss_weight > 0:
             save_load_balancing_loss((tokens_per_expert, scores))
+            # Save the tokens per top-kth exper for logging.
+            save_tokens_per_topk_expert(top_experts.unsqueeze(0))
         x = x.view(in_shape)
         if self.bias is not None:
             if self.args.return_bias:
